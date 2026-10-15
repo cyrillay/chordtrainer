@@ -12,12 +12,13 @@ Static site, no build step: plain HTML, CSS and ES modules. Run it with
 | ii  | Arpeggios | `/arpeggio/` | Op. 2 |
 | V   | Repertoire (interleaved practice) | `/scoretrainer/` | Op. 5 |
 | ♭VII | Ghost Jam (backing band) | `/jam/` | Op. 7 |
+| IV | Groove Quest (rhythm game) | `/groove/` | Op. 4 |
 | (none) | PDF to MIDI converter | `/pdf2midi/` | Anh. 1 |
 | Σ | Statistics | `/stats/` | Anh. 2 |
 
 The nav numbers are the degrees of the I, vi, ii, V turnaround, which
-resolves back to I (Chords), plus ♭VII, the rock "backdoor" chord that
-also comes home to I. Each app's opus number is its degree, so it
+resolves back to I (Chords), plus ♭VII and IV, the rock way home
+(♭VII, IV, I, as in "Hey Jude"). Each app's opus number is its degree, so it
 never changes. The converter is not a mode: it is filed as an appendix
 ("Anh.", as in BWV Anh.). Statistics is not a mode either: Anh. 2, and Σ
 (the sum of everything) in the nav, after the turnaround.
@@ -35,13 +36,14 @@ Current versions (keep this table in sync):
 
 | App | Current |
 |-----|---------|
-| Chords | Op. 1 No 61 |
-| Sight-reading | Op. 6 No 8 |
-| Arpeggios | Op. 2 No 8 |
-| Repertoire | Op. 5 No 11 |
-| Ghost Jam | Op. 7 No 16 |
-| PDF to MIDI | Anh. 1 No 9 |
-| Statistics | Anh. 2 No 1 |
+| Chords | Op. 1 No 62 |
+| Sight-reading | Op. 6 No 9 |
+| Arpeggios | Op. 2 No 9 |
+| Repertoire | Op. 5 No 12 |
+| Ghost Jam | Op. 7 No 17 |
+| Groove Quest | Op. 4 No 1 |
+| PDF to MIDI | Anh. 1 No 10 |
+| Statistics | Anh. 2 No 2 |
 
 ## Shared pieces
 
@@ -63,7 +65,7 @@ Current versions (keep this table in sync):
   Statistics page (`/stats/`) reads it with the trainers' own stores; the
   series maths is in `js/stats/compute.js`. A new trainer should call both.
 
-## Ghost Jam is the exception
+## Ghost Jam is an exception
 
 `/jam/` has its own look on purpose (neon basement bar, arcade): it loads
 `header.css` and `midi-help.css` but **not** `themes.css`, and re-skins the
@@ -74,6 +76,21 @@ Its logic is split so it can be tested without audio: `jam/js/judge.js`
 (what counts as playing a chord, grading, scoring), `jam/js/styles.js`
 (the six grooves as note events), `jam/js/band.js` (Web Audio synthesis
 and scheduling, untested), `jam/js/main.js` (UI).
+
+## Groove Quest is an exception too
+
+`/groove/` is a game first, with its own psychedelic funk look (Shrikhand and
+Righteous, lava lamp blobs, rainbow type). Like Ghost Jam it loads
+`header.css` and `midi-help.css` but not `themes.css`, and re-skins them in
+`groove/groove.css`. It is meant to grow into its own site one day.
+
+Logic split for tests: `groove/js/level.js` (worlds, stages, the seeded song
+generator), `groove/js/judge.js` (timing windows, combo, life, solo
+scoring), `groove/js/music.js` (the band's parts per bar), `groove/js/synth.js`
+(Web Audio, untested), `groove/js/render.js` (the canvas), `groove/js/main.js`
+(screens and input). `?keys` plays with the computer keyboard, `?debug`
+exposes `window.__groove`. The design notes and roadmap are in
+`docs/groove-quest/DESIGN.md`.
 
 ## UX: music first
 

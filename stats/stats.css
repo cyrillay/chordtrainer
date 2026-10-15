@@ -27,6 +27,7 @@
   --s-arpeggio: #199e70;
   --s-repertoire: #c98500;
   --s-jam: #d55181;
+  --s-groove: #8a55e0;
   --heat-rgb: var(--gold-rgb);
   --miss-rgb: 214, 92, 92;
   --card: rgba(255, 255, 255, 0.025);
@@ -37,6 +38,7 @@ body[data-theme="urtext"] {
   --s-arpeggio: #1baf7a;
   --s-repertoire: #eda100;
   --s-jam: #e87ba4;
+  --s-groove: #a27ef0;
   --miss-rgb: 168, 48, 48;
   --card: rgba(255, 255, 255, 0.28);
 }
@@ -208,6 +210,7 @@ button {
 .f-arpeggio { fill: var(--s-arpeggio); }
 .f-repertoire { fill: var(--s-repertoire); }
 .f-jam { fill: var(--s-jam); }
+.f-groove { fill: var(--s-groove); }
 .f-ok { fill: var(--sage); }
 .f-miss { fill: rgb(var(--miss-rgb)); }
 
@@ -216,6 +219,7 @@ button {
 .f-bg-arpeggio { background: var(--s-arpeggio); }
 .f-bg-repertoire { background: var(--s-repertoire); }
 .f-bg-jam { background: var(--s-jam); }
+.f-bg-groove { background: var(--s-groove); }
 .f-bg-ok { background: var(--sage); }
 .f-bg-miss { background: rgb(var(--miss-rgb)); }
 .f-bg-grade-perfect { background: var(--gold-bright); }

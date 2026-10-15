@@ -19,7 +19,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
-const NAMES = { chords: 'Chords', sightreading: 'Sight-reading', arpeggio: 'Arpeggios', repertoire: 'Repertoire', jam: 'Ghost Jam' };
+const NAMES = { chords: 'Chords', sightreading: 'Sight-reading', arpeggio: 'Arpeggios', repertoire: 'Repertoire', jam: 'Ghost Jam', groove: 'Groove Quest' };
 const QUALITIES = Object.keys(CHORD_FORMULAS);
 const OUTER_Q = new Set(['maj', 'maj7', 'dom7', 'aug']);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -113,6 +113,7 @@ function renderOverview() {
   const readC = D.read.progress.counters || {};
   const arpC = D.arp.ach.counters || {};
   const jamRuns = runsOf(D.log, 'jam');
+  const grooveRuns = runsOf(D.log, 'groove');
 
   let html = tiles(
     tile('Time played', formatDuration(totalMs), hasLog ? `over ${st.days} day${st.days > 1 ? 's' : ''}` : 'starts now'),
@@ -161,6 +162,7 @@ function renderOverview() {
         <dt>Arpeggios played</dt><dd>${num(arpC['arps.total'] || totals.arpeggio.n)}</dd>
         <dt>Pieces in Repertoire</dt><dd>${num(D.rep.recent.length)}</dd>
         <dt>Jam sets</dt><dd>${num(jamRuns.length)}</dd>
+        <dt>Groove Quest stages</dt><dd>${num(grooveRuns.length)}</dd>
       </dl>`)
     + `</div>`;
   return html;

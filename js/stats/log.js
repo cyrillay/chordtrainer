@@ -13,7 +13,7 @@
 // Everything lives in localStorage, like the rest of the site.
 
 export const STATS_KEY = 'etude.stats';
-export const APPS = ['chords', 'sightreading', 'arpeggio', 'repertoire', 'jam'];
+export const APPS = ['chords', 'sightreading', 'arpeggio', 'repertoire', 'jam', 'groove'];
 export const MAX_RUNS = 600;
 const DEFAULT_GAP_MS = 30000;
 

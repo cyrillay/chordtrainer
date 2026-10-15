@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Groove Quest · A Rhythm Game for your MIDI Keyboard</title>
+<meta name="description" content="A psychedelic funk rhythm game played on a real MIDI keyboard. Hit the notes on the beat, play the band's licks back by ear, take the solo. The band grows with your combo. Free, in your browser.">
+<link rel="canonical" href="https://chordtrainer.io/groove/">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chordtrainer.io/groove/">
+<meta property="og:title" content="Groove Quest · A rhythm game for your MIDI keyboard">
+<meta property="og:description" content="Hit the notes, echo the band, take the solo. Electro funk that gets bigger with every note you nail.">
+<meta property="og:image" content="https://chordtrainer.io/og-image.jpg">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Étude · Groove Quest">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Shrikhand&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../favico.png">
+<link rel="stylesheet" href="../header.css">
+<link rel="stylesheet" href="../midi-help.css">
+<link rel="stylesheet" href="groove.css">
+</head>
+<body class="groove">
+
+<div class="goo" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+<div class="app">
+
+  <header class="site-header">
+    <div class="hd-top">
+      <a href="../" class="hd-brand" aria-label="Étude, home">
+        <span class="hd-name">Étude</span>
+        <span class="hd-opus">Op. 4 No 1</span>
+      </a>
+      <div class="hd-actions">
+        <button type="button" id="midiBtn" class="hd-btn">
+          <span class="hd-dot" aria-hidden="true"></span>
+          <span class="hd-midi-label" id="midiLabel">Connect MIDI</span>
+        </button>
+        <div class="hd-overlay">
+          <div class="midi-status" id="midiStatus" aria-live="polite" hidden></div>
+        </div>
+      </div>
+    </div>
+    <nav class="hd-nav" aria-label="Trainers" title="I, vi, ii, V, then ♭VII and IV, the long way home to I">
+      <a href="../" class="hd-link"><span class="hd-num">I</span>Chords</a>
+      <a href="../sightreading/" class="hd-link"><span class="hd-num">vi</span>Sight-reading</a>
+      <a href="../arpeggio/" class="hd-link"><span class="hd-num">ii</span>Arpeggios</a>
+      <a href="../scoretrainer/" class="hd-link"><span class="hd-num">V</span>Repertoire</a>
+      <a href="../jam/" class="hd-link"><span class="hd-num">♭VII</span>Ghost Jam</a>
+      <a href="./" class="hd-link is-active" aria-current="page"><span class="hd-num">IV</span>Groove Quest</a>
+      <a href="../stats/" class="hd-link"><span class="hd-num">Σ</span>Statistics</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ==================== MAP ==================== -->
+    <section class="view" id="viewMap">
+      <div class="title-block">
+        <h1 class="gq-title" aria-label="Groove Quest">
+          <span class="gq-word">Groove</span>
+          <span class="gq-word gq-word-2">Quest</span>
+        </h1>
+        <p class="gq-story">The Silence has drained the colour out of the Kaleidoscape. <strong>Play the groove back into it.</strong></p>
+      </div>
+
+      <div class="midi-gate" id="midiGate">
+        <div class="gate-text">
+          <div class="gate-title" id="gateTitle">This game listens to a MIDI keyboard.</div>
+          <div class="gate-sub"><span id="gateSub">Connect your keyboard by Bluetooth or USB, then press Connect.</span> <a href="/articles/midi-keyboard-connection/" target="_blank" rel="noopener">How to connect →</a></div>
+        </div>
+        <button type="button" class="funk-btn small" id="gateConnectBtn">Connect MIDI</button>
+      </div>
+
+      <div class="how" aria-label="How to play">
+        <div class="how-card how-play">
+          <div class="how-icon" aria-hidden="true"><span class="gem-icon">E</span></div>
+          <div><b>Play</b> Hit each note as it reaches Groovy, with the key it shows.</div>
+        </div>
+        <div class="how-card how-echo">
+          <div class="how-icon" aria-hidden="true"><span class="q-icon">?</span></div>
+          <div><b>Echo</b> The band plays a lick. Play it back by ear. You only see the rhythm.</div>
+        </div>
+        <div class="how-card how-solo">
+          <div class="how-icon" aria-hidden="true"><span class="star-icon">★</span></div>
+          <div><b>Solo</b> No notes. Improvise in the key. Chord tones on the beat taste sweetest.</div>
+        </div>
+      </div>
+
+      <div class="worlds" id="worlds"></div>
+      <p class="hint-line" id="mapHint">Tip: play the key shown on a stage to start it.</p>
+    </section>
+
+    <!-- ==================== GAME ==================== -->
+    <section class="view" id="viewGame" hidden>
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="stage" aria-label="Game stage"></canvas>
+
+        <div class="hud">
+          <div class="hud-left">
+            <div class="life" aria-label="Life">
+              <div class="life-bar"><div class="life-fill" id="lifeFill"></div></div>
+            </div>
+            <div class="groove-pips" id="groovePips" aria-label="Band"></div>
+          </div>
+          <div class="hud-mid">
+            <div class="combo" id="combo"><b id="comboNum">0</b><span>combo</span></div>
+            <div class="mult" id="mult">×1</div>
+          </div>
+          <div class="hud-right">
+            <div class="score" id="score">0</div>
+            <div class="now-chord"><span id="keyName">C major</span><span class="sep"> · </span><b id="chordName">C</b></div>
+          </div>
+        </div>
+
+        <div class="banner" id="banner" aria-live="polite"></div>
+        <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+
+        <div class="pause-veil" id="pauseVeil" hidden>
+          <div class="pause-card">
+            <div class="pause-title">Paused</div>
+            <div class="pause-actions">
+              <button type="button" class="funk-btn" id="resumeBtn">Resume</button>
+              <button type="button" class="funk-btn ghosty" id="quitBtn">Quit</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="under-stage">
+        <div class="keys" id="keys" aria-hidden="true"></div>
+        <div class="game-actions">
+          <button type="button" class="funk-btn small ghosty" id="pauseBtn">Pause</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RESULT ==================== -->
+    <section class="view" id="viewResult" hidden>
+      <div class="result-card" id="resultCard">
+        <div class="result-kicker" id="resultKicker">Stage clear</div>
+        <h2 class="result-title" id="resultTitle"></h2>
+        <div class="result-rank" id="resultRank">A</div>
+        <div class="result-stars" id="resultStars"></div>
+        <dl class="result-facts" id="resultFacts"></dl>
+        <div class="result-actions" id="resultActions"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

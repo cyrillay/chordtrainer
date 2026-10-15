@@ -64,6 +64,17 @@ one by one until they join, misses drain them until they leave, and high
 scores are kept per tune and groove. It has its
 own neon arcade look, apart from the rest of the site.
 
+## Groove Quest
+
+`/groove/` is a rhythm game played on a MIDI keyboard, in a psychedelic funk
+world. Notes scroll towards Groovy, the hero: hit each one on the beat with
+the right key. Echo sections hide the notes (you hear the band's lick, you
+see only its rhythm, you play it back by ear) and solo sections let you
+improvise in the key. The electro funk band adds a layer with every combo
+step up to Fever, and a life bar drains on misses. Songs are generated from
+a seed, a chord loop and a rhythm vocabulary per stage. World 1 (five notes,
+right hand) is playable; the design notes are in `docs/groove-quest/`.
+
 ## PDF → MIDI converter
 
 `/pdf2midi/` turns a sheet-music PDF into a MIDI file, in the browser.
