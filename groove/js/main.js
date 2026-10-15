@@ -227,17 +227,17 @@ function play(midi, velocity, tPerf) {
     engine.playLead(midi, { vel: velocity });
     if (res.grade === 'perfect') engine.sparkle(midi);
     stage.hit(res.target, res.grade);
-    stage.popup(GRADE_LABEL[res.grade], stage.heroX + 34, stage.laneY(stage.laneOf(midi)) - 26, gradeColour(res.grade), res.grade === 'perfect' ? 1.15 : 0.95);
+    stage.popup(GRADE_LABEL[res.grade], stage.heroX + 34, stage.noteY(midi) - 26, gradeColour(res.grade), res.grade === 'perfect' ? 1.15 : 0.95);
     g.barOk++;
   } else if (res.type === 'wrong') {
     engine.playLead(midi, { vel: velocity, sour: true });
     stage.wrong(midi);
-    stage.popup(GRADE_LABEL.wrong, stage.heroX + 34, stage.laneY(stage.laneOf(midi)) - 26, '#b9a3d4', 0.9);
+    stage.popup(GRADE_LABEL.wrong, stage.heroX + 34, stage.noteY(midi) - 26, '#b9a3d4', 0.9);
     g.barMiss++;
   } else if (res.type === 'solo') {
     engine.playLead(midi, { vel: velocity, sour: res.grade === 'sour' });
     stage.solo(midi, res.grade, t);
-    if (res.points || res.grade === 'sour') stage.popup(GRADE_LABEL[res.grade], stage.heroX + 34, stage.laneY(stage.laneOf(midi)) - 26, gradeColour(res.grade), res.grade === 'sweet' ? 1 : 0.75);
+    if (res.points || res.grade === 'sour') stage.popup(GRADE_LABEL[res.grade], stage.heroX + 34, stage.noteY(midi) - 26, gradeColour(res.grade), res.grade === 'sweet' ? 1 : 0.75);
     if (res.grade === 'sour') g.barMiss++; else if (res.points) g.barOk++;
   } else {
     engine.playLead(midi, { vel: velocity });

@@ -227,4 +227,13 @@ export function buildLevel(stageId, { seed } = {}) {
   };
 }
 
+// Where a note sits on the treble staff, in steps (a line or a space each)
+// above the bottom line, E4. C4 is -2 (its ledger line), D4 -1 (just under
+// the staff), G4 2 (second line). A sharp sits with the letter below it.
+const LETTER = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+export function staffStep(midi) {
+  const octave = Math.floor(midi / 12) - 1;
+  return (octave - 4) * 7 + LETTER[midi % 12] - 2;
+}
+
 export const sectionAt = (level, bar) => level.bars[Math.max(0, Math.min(level.bars.length - 1, bar))];

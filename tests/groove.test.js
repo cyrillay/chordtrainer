@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORLDS, FORM, buildLevel, findStage, rng, makeChord, scalePcs, BEATS_PER_BAR } from '../groove/js/level.js';
+import { WORLDS, FORM, buildLevel, findStage, rng, makeChord, scalePcs, staffStep, BEATS_PER_BAR } from '../groove/js/level.js';
 import { Run, WINDOWS, LIFE, LIFE_MAX, grooveLevel, multiplier, gradeFor, rating, FEVER } from '../groove/js/judge.js';
 import { barEvents, stabVoicing, bassNote, STEPS } from '../groove/js/music.js';
 
@@ -68,6 +68,16 @@ test('helpers: chords, scales, rng', () => {
   const a = rng(5);
   const b = rng(5);
   for (let i = 0; i < 5; i++) assert.equal(a(), b());
+});
+
+test('notes sit on the treble staff as on a score', () => {
+  assert.equal(staffStep(64), 0);    // E4, bottom line
+  assert.equal(staffStep(65), 1);    // F4, first space
+  assert.equal(staffStep(62), -1);   // D4, just under the staff
+  assert.equal(staffStep(60), -2);   // C4, ledger line
+  assert.equal(staffStep(67), 2);    // G4, second line
+  assert.equal(staffStep(77), 8);    // F5, top line
+  assert.equal(staffStep(61), -2);   // C♯4 sits with C
 });
 
 // ---- Judge ----
@@ -170,10 +180,10 @@ test('a perfect run gets three stars and an S', () => {
 test('groove levels and multiplier follow the combo', () => {
   assert.equal(grooveLevel(0), 0);
   assert.equal(grooveLevel(4), 1);
-  assert.equal(grooveLevel(31), 3);
-  assert.equal(grooveLevel(32), FEVER);
+  assert.equal(grooveLevel(23), 3);
+  assert.equal(grooveLevel(24), FEVER);
   assert.equal(multiplier(0), 1);
-  assert.equal(multiplier(12), 2);
+  assert.equal(multiplier(9), 2);
   assert.equal(multiplier(40), 8);
   assert.deepEqual(rating(0.95), { stars: 3, rank: 'A' });
   assert.deepEqual(rating(0.5), { stars: 0, rank: 'D' });

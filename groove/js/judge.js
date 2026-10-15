@@ -19,7 +19,7 @@ export const LIFE_MAX = 100;
 export const LIFE = { miss: -10, wrong: -7, sour: -4, hit: 2, sweet: 1 };
 
 // The band gets fuller as your combo grows: each level adds a layer.
-export const GROOVE_STEPS = [0, 4, 10, 20, 32];
+export const GROOVE_STEPS = [0, 4, 8, 16, 24];
 export const FEVER = GROOVE_STEPS.length - 1;
 
 export function grooveLevel(combo) {

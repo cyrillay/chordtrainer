@@ -41,7 +41,7 @@ Current versions (keep this table in sync):
 | Arpeggios | Op. 2 No 9 |
 | Repertoire | Op. 5 No 12 |
 | Ghost Jam | Op. 7 No 17 |
-| Groove Quest | Op. 4 No 1 |
+| Groove Quest | Op. 4 No 2 |
 | PDF to MIDI | Anh. 1 No 10 |
 | Statistics | Anh. 2 No 2 |
 

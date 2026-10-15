@@ -4,9 +4,10 @@
 // every note you hit.
 //
 // The world scrolls right to left; the hit line is where Groovy stands.
-// Each lane is one key of the level's pool, low at the bottom.
+// The notes sit on a treble staff, as on a score: E on the bottom line, F
+// in the first space, C on a ledger line below.
 
-import { BEATS_PER_BAR } from './level.js';
+import { BEATS_PER_BAR, staffStep } from './level.js';
 import { NOTE_NAMES, NOTE_DISPLAY } from '../../js/core/theory.js';
 
 // One colour per pitch class, the same on the keys under the stage.
@@ -53,9 +54,12 @@ export class Stage {
     this.top = Math.max(H * 0.17, W < 600 ? 132 : 96);
     this.bottom = H * 0.7;
     this.floor = H * 0.8;
-    const n = this.level?.lanes.length || 5;
-    this.gap = (this.bottom - this.top) / Math.max(1, n - 1);
-    this.R = clamp(this.gap * 0.34, 11, 24);
+    // Steps shown: C4 (ledger line under the staff) up to F5 (top line).
+    this.stepMin = -2;
+    this.stepMax = 8;
+    this.half = (this.bottom - this.top) / (this.stepMax - this.stepMin);
+    this.gap = this.half * 2;            // between two staff lines
+    this.R = clamp(this.half * 0.95, 10, 26);
   }
 
   setLevel(level) {
@@ -66,65 +70,52 @@ export class Stage {
     this.trail = [];
     this.soloMarks = [];
     this.reveals.clear();
+    this.passed = null;
     this.layout();
-    this.hero.y = this.hero.target = this.laneY(Math.floor(level.lanes.length / 2));
+    this.hero.y = this.hero.target = this.noteY(level.lanes[Math.floor(level.lanes.length / 2)]);
   }
 
-  laneOf(midi) {
-    const lanes = this.level.lanes;
-    let i = lanes.indexOf(midi);
-    if (i < 0) {
-      // Same pitch class in another octave: its lane.
-      i = lanes.findIndex((m) => m % 12 === midi % 12);
-    }
-    if (i < 0) {
-      // Outside the pool (a solo note): nearest lane by pitch.
-      let best = 0;
-      lanes.forEach((m, k) => { if (Math.abs(m - midi) < Math.abs(lanes[best] - midi)) best = k; });
-      return best + (midi > lanes[best] ? 0.4 : midi < lanes[best] ? -0.4 : 0);
-    }
-    return i;
-  }
-
-  laneY(i) { return this.bottom - i * this.gap; }
-  midY() { return (this.top + this.bottom) / 2; }
+  stepY(step) { return this.bottom - (step - this.stepMin) * this.half; }
+  noteY(midi) { return this.stepY(staffStep(midi)); }
+  // Echo notes float on the middle line (B4) until you find them.
+  midY() { return this.stepY(4); }
 
   xAt(beat, t) { return this.heroX + (beat - t / this.level.beatSec) * this.pxPerBeat; }
 
   // ---- Events from the game ----
 
   hit(note, grade) {
-    const y = this.laneY(this.laneOf(note.midi));
+    const y = this.noteY(note.midi);
     const colour = PC_COLOURS[note.midi % 12];
     this.jump(y);
-    this.burst(this.heroX, y, colour, grade === 'perfect' ? 26 : 16, grade === 'perfect' ? 1.4 : 1);
+    this.burst(this.heroX, y, colour, grade === 'perfect' ? 12 : 7, grade === 'perfect' ? 1.2 : 0.9);
     this.rings.push({ x: this.heroX, y, r: this.R, colour, born: this.now });
     if (note.kind === 'echo') this.reveals.set(note.id, { t: this.now, ok: true });
-    if (grade === 'perfect') this.flash = Math.max(this.flash, 0.35);
+    if (grade === 'perfect') this.flash = Math.max(this.flash, 0.15);
   }
 
   miss(note) {
     if (note.kind === 'echo') this.reveals.set(note.id, { t: this.now, ok: false });
     this.shake = 0.25;
     this.hero.mood = -1;
-    this.popup('MISS', this.heroX + 30, this.laneY(this.laneOf(note.midi)), '#ff4d6d', 0.9);
+    this.popup('MISS', this.heroX + 30, this.noteY(note.midi), '#ff4d6d', 0.9);
   }
 
   wrong(midi) {
     this.shake = 0.18;
     this.hero.mood = -1;
-    const y = this.laneY(this.laneOf(midi));
+    const y = this.noteY(midi);
     this.burst(this.heroX, y, '#7a6a86', 8, 0.6);
   }
 
   solo(midi, grade, t) {
-    const y = this.laneY(this.laneOf(midi));
+    const y = this.noteY(midi);
     const colour = grade === 'sour' ? '#7a6a86' : PC_COLOURS[midi % 12];
     this.soloMarks.push({ beat: t / this.level.beatSec, midi, y, colour, grade });
     if (this.soloMarks.length > 120) this.soloMarks.shift();
     if (grade !== 'sour') {
       this.jump(y);
-      this.burst(this.heroX, y, colour, grade === 'sweet' ? 18 : 8, grade === 'sweet' ? 1.2 : 0.7);
+      this.burst(this.heroX, y, colour, grade === 'sweet' ? 8 : 4, grade === 'sweet' ? 1 : 0.7);
     } else {
       this.shake = 0.12;
     }
@@ -145,7 +136,7 @@ export class Stage {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU;
       const s = (80 + Math.random() * 260) * power;
-      this.particles.push({ x, y, vx: Math.cos(a) * s - 120, vy: Math.sin(a) * s, life: 0.5 + Math.random() * 0.5, age: 0, colour, size: 2 + Math.random() * 4 * power, star: Math.random() < 0.3 });
+      this.particles.push({ x, y, vx: Math.cos(a) * s - 160, vy: Math.sin(a) * s, life: 0.35 + Math.random() * 0.35, age: 0, colour, size: 2 + Math.random() * 3 * power, star: Math.random() < 0.35 });
     }
   }
 
@@ -169,14 +160,22 @@ export class Stage {
       g.translate((Math.random() - 0.5) * k, (Math.random() - 0.5) * k);
       this.shake = Math.max(0, this.shake - dt);
     }
+    // The camera breathes with the kick once the band is in, and sways in
+    // fever, Geometry Dash style.
+    const zoom = 1 + (s.groove >= 1 ? 0.012 : 0.004) * pulse + (fever ? 0.015 : 0);
+    g.translate(this.W / 2, this.H / 2);
+    g.scale(zoom, zoom);
+    if (fever) g.rotate(Math.sin(s.t * 1.7) * 0.018);
+    g.translate(-this.W / 2, -this.H / 2);
     this.background(g, s, beatF, pulse, fever);
     this.hills(g, s, beatF, fever);
     this.floorStripes(g, s, beatF, pulse, fever);
     this.lanes(g, s, beatF, pulse);
+    this.portals(g, s, beatF);
     this.notes(g, s, beatF, pulse);
     this.drawSoloMarks(g, s);
-    this.heroDraw(g, s, dt, phase, fever);
     this.effects(g, dt);
+    this.heroDraw(g, s, dt, phase, fever);
     if (this.flash > 0) {
       g.fillStyle = `rgba(255,255,255,${this.flash * 0.25})`;
       g.fillRect(0, 0, this.W, this.H);
@@ -339,24 +338,24 @@ export class Stage {
       g.lineTo(x, this.bottom + this.gap * 0.5);
       g.stroke();
     }
-    level.lanes.forEach((m, i) => {
-      const y = this.laneY(i);
-      const c = PC_COLOURS[m % 12];
-      g.strokeStyle = solo ? `hsla(${(i * 50 + beatF * 30) % 360}, 100%, 65%, 0.55)` : c;
-      g.globalAlpha = solo ? 1 : 0.3;
-      g.lineWidth = solo ? 4 : 2;
+    // The staff: five neon lines, rainbow in a solo.
+    for (let i = 0; i < 5; i++) {
+      const y = this.stepY(i * 2);
+      const c = solo ? `hsl(${(i * 60 + beatF * 40) % 360}, 100%, 65%)` : '#fff4e6';
+      g.strokeStyle = c;
+      g.globalAlpha = solo ? 0.9 : 0.55;
+      g.lineWidth = solo ? 3 : 2;
+      g.shadowColor = solo ? c : '#ff3fa4';
+      g.shadowBlur = 8;
       g.beginPath();
       g.moveTo(0, y);
       g.lineTo(W, y);
       g.stroke();
-      g.globalAlpha = 1;
-      // The key's name at the hit line.
-      g.fillStyle = c;
-      g.font = `700 ${Math.round(this.R * 0.9)}px Righteous, sans-serif`;
-      g.textAlign = 'right';
-      g.textBaseline = 'middle';
-      g.fillText(noteLabel(m), this.heroX - this.R * 1.25 - 20, y);
-    });
+    }
+    g.shadowBlur = 0;
+    g.globalAlpha = 1;
+    this.clef(g, pulse);
+    if (solo) this.soloHints(g, s);
     // The hit line.
     const glow = g.createLinearGradient(this.heroX - 14, 0, this.heroX + 14, 0);
     glow.addColorStop(0, 'rgba(255,255,255,0)');
@@ -364,6 +363,109 @@ export class Stage {
     glow.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = glow;
     g.fillRect(this.heroX - 14, this.top - this.gap * 0.6, 28, this.bottom - this.top + this.gap * 1.2);
+  }
+
+  // In a solo, the chord tones glow faintly on every beat ahead: where the
+  // sweet notes are.
+  soloHints(g, s) {
+    const beatF = s.t / this.level.beatSec;
+    const end = Math.ceil(beatF + (this.W - this.heroX) / this.pxPerBeat);
+    for (let b = Math.ceil(beatF); b <= end; b++) {
+      const bar = this.level.bars[Math.floor(b / BEATS_PER_BAR)];
+      if (!bar || bar.type !== 'solo') continue;
+      const x = this.xAt(b, s.t);
+      for (const pc of bar.chord.pcs) {
+        for (const m of [60 + pc, 72 + pc]) {
+          if (m > 77) continue;
+          g.fillStyle = PC_COLOURS[pc];
+          g.globalAlpha = 0.3;
+          g.beginPath();
+          g.arc(x, this.noteY(m), this.R * 0.32, 0, TAU);
+          g.fill();
+        }
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
+  // Ledger lines from the staff down (or up) to a note outside it.
+  ledgers(g, x, midi, alpha = 0.8) {
+    const st = staffStep(midi);
+    for (let k = -2; k >= st; k -= 2) this.ledger(g, x, this.stepY(k), alpha);
+    for (let k = 10; k <= st; k += 2) this.ledger(g, x, this.stepY(k), alpha);
+  }
+
+  ledger(g, x, y, alpha) {
+    g.strokeStyle = `rgba(255, 244, 230, ${alpha})`;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(x - this.R * 1.7, y);
+    g.lineTo(x + this.R * 1.7, y);
+    g.stroke();
+  }
+
+  // A treble clef at the left edge, curling round the G line.
+  clef(g, pulse) {
+    const size = this.gap * 5;
+    const x = Math.max(4, this.heroX * 0.3 - size * 0.2);
+    g.save();
+    g.font = `${Math.round(size)}px "Noto Music", "Apple Symbols", "Segoe UI Symbol", serif`;
+    g.textAlign = 'left';
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = '#fff4e6';
+    g.globalAlpha = (this.W < 600 ? 0.4 : 0.6) + pulse * 0.25;
+    g.shadowColor = '#ff3fa4';
+    g.shadowBlur = 12;
+    g.fillText('\u{1D11E}', x, this.stepY(-2));
+    g.restore();
+  }
+
+  // A neon gate at the top of each section: Groovy dives through it and the
+  // world changes.
+  portals(g, s, beatF) {
+    const names = { play: 'PLAY', echo: 'ECHO', solo: 'SOLO', outro: 'FINALE' };
+    for (const sec of this.level.sections) {
+      const label = names[sec.type];
+      if (!label) continue;
+      const beat = sec.from * BEATS_PER_BAR;
+      const x = this.xAt(beat, s.t) - this.R * 1.6;
+      if (beatF >= beat && this.passed !== beat) {
+        this.passed = beat;
+        this.flash = 0.6;
+        this.burst(this.heroX, this.hero.y, '#ffe83a', 14, 1.4);
+        this.burst(this.heroX, this.hero.y, '#2ff3e0', 10, 1.2);
+      }
+      if (x < -80 || x > this.W + 80) continue;
+      const cy = this.stepY(3);
+      const ry = (this.bottom - this.top) / 2 + this.gap;
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 5; k++) {
+        g.strokeStyle = `hsla(${(k * 60 + s.t * 200) % 360}, 100%, 60%, ${0.8 - k * 0.13})`;
+        g.lineWidth = 5 - k * 0.6;
+        g.beginPath();
+        g.ellipse(x, cy, 22 + k * 7, ry + k * 6, 0, 0, TAU);
+        g.stroke();
+      }
+      const swirl = g.createRadialGradient(x, cy, 0, x, cy, ry);
+      swirl.addColorStop(0, 'rgba(255,255,255,0.35)');
+      swirl.addColorStop(1, 'rgba(140,92,255,0)');
+      g.fillStyle = swirl;
+      g.beginPath();
+      g.ellipse(x, cy, 22, ry, 0, 0, TAU);
+      g.fill();
+      g.restore();
+      g.save();
+      g.font = `${Math.round(this.R * 1.1)}px Shrikhand, Righteous, sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'bottom';
+      g.lineWidth = 5;
+      g.strokeStyle = '#1a0630';
+      g.strokeText(label, x, cy - ry - 8);
+      g.fillStyle = '#ffe83a';
+      g.fillText(label, x, cy - ry - 8);
+      g.restore();
+    }
   }
 
   notes(g, s, beatF, pulse) {
@@ -377,9 +479,10 @@ export class Stage {
       const x = this.xAt(n.beat, s.t);
       const st = states?.get(n.id);
       if (n.kind === 'call') {
-        const y = this.laneY(this.laneOf(n.midi));
+        const y = this.noteY(n.midi);
         const played = n.beat <= beatF;
         g.globalAlpha = played ? 0.35 : 0.8;
+        this.ledgers(g, x, n.midi, 0.5);
         this.gem(g, x, y, R * 0.9, PC_COLOURS[n.midi % 12], noteLabel(n.midi), { ring: true });
         g.globalAlpha = 1;
         if (played && beatF - n.beat < 0.5) {
@@ -395,7 +498,7 @@ export class Stage {
       if (n.kind === 'echo') {
         const rev = this.reveals.get(n.id);
         if (st?.state === 'miss' || rev) {
-          const y = this.laneY(this.laneOf(n.midi));
+          const y = this.noteY(n.midi);
           g.globalAlpha = 0.6;
           this.gem(g, x, y, R, '#6a5a7a', noteLabel(n.midi), { cross: true });
           g.globalAlpha = 1;
@@ -405,7 +508,7 @@ export class Stage {
         this.mystery(g, x, y, R * (1 + pulse * 0.08));
         continue;
       }
-      const y0 = this.laneY(this.laneOf(n.midi));
+      const y0 = this.noteY(n.midi);
       if (st?.state === 'miss') {
         const fall = Math.max(0, beatF - n.beat) * 40;
         g.globalAlpha = Math.max(0, 0.6 - fall / 200);
@@ -413,6 +516,7 @@ export class Stage {
         g.globalAlpha = 1;
         continue;
       }
+      this.ledgers(g, x, n.midi);
       this.gem(g, x, y0, R * (1 + pulse * 0.1), PC_COLOURS[n.midi % 12], noteLabel(n.midi), {});
     }
   }
@@ -605,7 +709,6 @@ export class Stage {
 
   effects(g, dt) {
     g.save();
-    g.globalCompositeOperation = 'lighter';
     this.particles = this.particles.filter((p) => (p.age += dt) < p.life);
     for (const p of this.particles) {
       p.x += p.vx * dt;

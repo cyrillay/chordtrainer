@@ -48,7 +48,7 @@ export class Engine {
     this.comp.attack.value = 0.004;
     this.comp.release.value = 0.15;
     this.master = c.createGain();
-    this.master.gain.value = 0.9;
+    this.master.gain.value = 0.8;
     this.tone = c.createBiquadFilter();
     this.tone.type = 'lowpass';
     this.tone.frequency.value = 18000;
@@ -105,7 +105,7 @@ export class Engine {
     this.ended = false;
     this.setLife(1, true);
     this.master.gain.cancelScheduledValues(ctx.currentTime);
-    this.master.gain.setValueAtTime(0.9, ctx.currentTime);
+    this.master.gain.setValueAtTime(0.8, ctx.currentTime);
     this.timer = setInterval(() => this.tick(), TICK_MS);
     this.tick();
   }

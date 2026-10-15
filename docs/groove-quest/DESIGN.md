@@ -24,9 +24,10 @@ dans un onglet du site Étude (`IV`, Op. 4).
 | Contrôles | MIDI d'abord. `?keys` pour jouer au clavier d'ordinateur (dev) |
 | Public | Quelqu'un qui connaît déjà un peu le piano |
 | Mains | Une main au début, deux mains plus tard (Monde 4) |
-| Notation | Pas de portée : des gemmes colorées par note, avec leur nom. Le clavier sous la scène reprend les couleurs. On pourra retirer les noms plus tard (mode « oreille ») |
+| Notation | Une vraie portée en clé de sol, en néon : mi sur la 1re ligne, fa dans le 1er interligne, do sur une ligne supplémentaire. Les notes sont des gemmes colorées avec leur nom. Le clavier sous la scène reprend les couleurs. On pourra retirer les noms plus tard (mode « oreille ») |
 | Musique | Générée de façon procédurale (graine + boucle d'accords + vocabulaire rythmique), synthèse Web Audio |
 | Style musical | Electro funk, esprit Geometry Dash |
+| Références | Un mélange de Ghost Jam (le groupe qui réagit), Geometry Dash (tout bouge sur le beat, portails entre les sections) et Guitar Hero (notes qui arrivent, combo, Fever), joué en MIDI |
 | Durée d'un stage | Environ 1 min 30 (36 mesures) |
 | Statistiques | `track('groove')` par mesure, `logRun('groove')` par stage. Visible sur la page Statistiques |
 | Cible | Desktop d'abord, pour aller loin en visuel. Le téléphone reste jouable |
@@ -47,15 +48,19 @@ Un stage est un morceau en six parties :
 4. **Solo** (8 mesures) : pas de notes. Les couloirs deviennent arc-en-ciel
    et les touches de la gamme s'allument. Note de la gamme = NICE, note de
    l'accord sur une croche = SWEET, hors gamme = OUCH (un peu de vie). Une
-   seule note compte par croche, marteler ne paie pas.
+   seule note compte par croche, marteler ne paie pas. Les notes de
+   l'accord brillent faiblement sur chaque temps à venir.
 5. **Play** (8 mesures) : retour du thème, plus dense.
 6. **Outro** (2 mesures) : le groupe atterrit sur l'accord de la tonique.
 
-### Notation
+Chaque section s'ouvre par un portail néon que Groovy traverse. La caméra
+pulse sur le kick et tangue en Fever.
+
+### Score
 
 - Fenêtres : ±50 ms FUNKY! (300), ±95 ms GROOVY (200), ±145 ms OK (100).
 - Combo → niveau de groove → multiplicateur : ×1, ×2, ×3, puis **Fever** (×8)
-  à 32 notes d'affilée.
+  à 24 notes d'affilée.
 - Une mauvaise touche pendant qu'une note est due : SOUR, la note reste
   jouable, le combo saute, −7 de vie. Une note ratée : −10. Une touche jouée
   quand rien n'est dû hors solo ne coûte rien.
