@@ -77,12 +77,16 @@ and scheduling, untested), `jam/js/main.js` (UI).
 
 ## The Lab: game prototypes
 
-`/lab/` holds five playable game prototypes (chord burgers, stealth by
-touch, staff sailing, interval duel, garden). It is not in the nav, has no
-opus and is `noindex`. Each game is one file in `lab/js/` with a look of its
-own, drawn on a 960 x 540 canvas, and has a `bot` that plays the demo.
-`node tools/lab-bundle.mjs out.html` packs it all into one file, and
-`tools/lab-video.mjs` records a demo with its sound.
+`/lab/` holds five playable games (chord burgers, stealth by touch, staff
+sailing, a metronome duel, a garden). It is not in the nav, has no opus and
+is `noindex`. Each game is one file in `lab/js/` with a look of its own,
+drawn on a 960 x 540 canvas, with `levels`, stars and a `bot` that plays the
+demo. `band.js` is the shared clock and harmony: a game that has music
+schedules it from `Beat` a step ahead, never from the frame it is drawn in,
+so rhythms lock and MIDI timing can be judged against what is heard.
+Progress is kept in `etude.lab.*`. `node tools/lab-bundle.mjs out.html`
+packs it all into one file, and `tools/lab-video.mjs` records demos with
+their sound.
 
 ## UX: music first
 

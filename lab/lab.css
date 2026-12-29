@@ -61,7 +61,7 @@ h1{font:400 clamp(34px,5vw,52px)/1.05 Limelight,Georgia,serif;margin:8px 0}
 .guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .guide span{display:flex;flex-direction:column;background:#efe5d0;border-radius:8px;padding:7px 9px 5px;font-size:14px;line-height:1.2;color:#5b4d3e}
 .guide .on{background:#cfeccb;color:#1f4a24}
-#card .row{display:flex;gap:10px}
+#card .row{display:flex;gap:10px;margin-top:12px}
 #card .row button{background:#e9dfcc}
 .game i{font-style:normal}
 [hidden]{display:none!important}
