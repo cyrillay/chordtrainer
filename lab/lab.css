@@ -1,0 +1,48 @@
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color-scheme:dark;background:var(--ground,#1d2b4f);color:#fff;font:400 17px/1.45 "Josefin Sans","Avenir Next",system-ui,sans-serif;overflow-x:clip}
+button{font:600 16px/1 "Josefin Sans","Avenir Next",system-ui,sans-serif;color:inherit;cursor:pointer;border:0;border-radius:22px;min-height:44px;padding:4px 18px 0;background:rgba(255,255,255,.14)}
+button:hover{background:rgba(255,255,255,.24)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#bar{display:flex;align-items:center;gap:8px;padding:8px 14px}
+#name{font-weight:700;padding:4px 6px 0}
+.gap{flex:1}
+#demoTag{background:var(--accent);color:#1b1512;font-weight:700;border-radius:12px;padding:4px 12px 0}
+#midi.on{background:#bff3cf;color:#123}
+#ped{touch-action:none;user-select:none}
+#ped.on{background:var(--accent,#fff);color:#1b1512}
+#hints[aria-pressed=true]{background:#fff;color:#1b1512}
+#midiNote{margin:0;text-align:right;padding:0 18px}
+#midiNote:empty{display:none}
+#wrap,#back,#ped,#hints,#demo{display:none}
+.in-game #menu{display:none}
+.in-game #wrap{display:block;position:relative;margin:0 auto}
+.in-game #bar button{display:block}
+.in-game{overflow:hidden}
+canvas{display:block}
+#piano{touch-action:none;cursor:pointer}
+#menu{max-width:1240px;margin:0 auto;padding:8px 20px 40px}
+h1{font:400 clamp(34px,5vw,52px)/1.05 Limelight,Georgia,serif;margin:8px 0}
+#menu>p{margin:0 0 22px;font-size:19px}
+#menu .help{margin:28px 0 0;font-size:17px;max-width:70ch}
+#list{display:grid;gap:18px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.game{grid-column:span 2;position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:0 0 16px;border-radius:14px;background:var(--c);overflow:hidden;line-height:1.35;transition:transform .15s}
+.game:nth-child(-n+2){grid-column:span 3}
+.game:hover{background:var(--c);transform:translateY(-4px)}
+.game canvas{width:100%;height:auto;aspect-ratio:16/9}
+.game strong{font-size:23px;padding:0 18px}
+.game span{font-weight:400;font-size:17px;padding:2px 74px 0 18px}
+.game em{font-style:normal;color:var(--a);padding:6px 18px 0;margin-top:auto}
+.game div{position:relative;width:100%;margin-bottom:14px}
+.game strong{padding-right:74px!important}
+.game kbd{position:absolute;top:100%;right:18px;width:42px;height:66px;display:grid;place-items:end center;padding-bottom:8px;background:#f6f1e6;color:#1b1512;border-radius:0 0 7px 7px;font:700 20px/1 "Josefin Sans",sans-serif}
+#card{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(560px,94%);background:#fffaf0;color:#1b1512;border-radius:16px;padding:26px 28px 20px}
+#card h2{font:400 34px/1.05 Limelight,Georgia,serif;margin:0 0 12px}
+#card ul{margin:0 0 18px;padding-left:20px}
+#card li{margin:6px 0}
+#card .row{display:flex;gap:10px;flex-wrap:wrap}
+#card button{background:#e9dfcc}
+#card button.main{background:#1b1512;color:#fff}
+#card p{margin:12px 0 0;color:#6a5c4c}
+[hidden]{display:none!important}
+@media(max-width:760px){.game,.game:nth-child(-n+2){grid-column:1/-1}#bar{padding:6px;gap:5px;flex-wrap:wrap}#bar button{padding:4px 11px 0;font-size:15px}.gap{display:none}#name{display:none}#card{position:fixed;top:50%;padding:20px;max-height:92vh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){.game{transition:none}}

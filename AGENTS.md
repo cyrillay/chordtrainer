@@ -75,6 +75,15 @@ Its logic is split so it can be tested without audio: `jam/js/judge.js`
 (the six grooves as note events), `jam/js/band.js` (Web Audio synthesis
 and scheduling, untested), `jam/js/main.js` (UI).
 
+## The Lab: game prototypes
+
+`/lab/` holds five playable game prototypes (chord burgers, stealth by
+touch, staff sailing, interval duel, garden). It is not in the nav, has no
+opus and is `noindex`. Each game is one file in `lab/js/` with a look of its
+own, drawn on a 960 x 540 canvas, and has a `bot` that plays the demo.
+`node tools/lab-bundle.mjs out.html` packs it all into one file, and
+`tools/lab-video.mjs` records a demo with its sound.
+
 ## UX: music first
 
 Every choice a musician makes on the site should look and feel like music,
