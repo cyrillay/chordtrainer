@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano game lab</title>
+<meta name="claude:search" content="Five small games controlled by a piano: a chord burger diner, a stealth game about playing softly, a sailing game on a music staff, a two player interval duel and an improvisation garden. Play with a computer keyboard, the on-screen piano or a MIDI keyboard. Each game has a demo that plays itself.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Josefin+Sans:wght@400;600;700&family=Lilita+One&family=Limelight&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header id="bar">
+  <button id="back" type="button">← All games</button>
+  <span id="name"></span>
+  <span id="demoTag" hidden>Demo</span>
+  <span class="gap"></span>
+  <button id="ped" type="button">Pedal</button>
+  <button id="layout" type="button"></button>
+  <button id="click" type="button" aria-pressed="true">Metronome</button>
+  <button id="hints" type="button" aria-pressed="true">Hints</button>
+  <button id="levels" type="button">Levels</button>
+  <button id="demo" type="button">Watch a demo</button>
+  <button id="midi" type="button">Connect MIDI</button>
+</header>
+<p id="midiNote" role="status"></p>
+<main id="menu">
+  <h1>Piano game lab</h1>
+  <p>Five games for a piano. Pick one, or play its note.</p>
+  <div id="list"></div>
+  <p class="help">On a computer keyboard, the two letter rows are two octaves of piano, and the space bar is the pedal. With a MIDI keyboard, press Connect MIDI first. Stars are kept in this browser.</p>
+</main>
+<div id="wrap">
+  <canvas id="stage"></canvas>
+  <canvas id="piano"></canvas>
+  <section id="card" hidden></section>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
