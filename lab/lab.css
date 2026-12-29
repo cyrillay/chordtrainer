@@ -10,10 +10,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #midi.on{background:#bff3cf;color:#123}
 #ped{touch-action:none;user-select:none}
 #ped.on{background:var(--accent,#fff);color:#1b1512}
-#hints[aria-pressed=true]{background:#fff;color:#1b1512}
+#hints[aria-pressed=true],#click[aria-pressed=true]{background:#fff;color:#1b1512}
 #midiNote{margin:0;text-align:right;padding:0 18px}
 #midiNote:empty{display:none}
-#wrap,#back,#ped,#hints,#demo{display:none}
+#wrap,#back,#ped,#hints,#click,#levels,#demo{display:none}
 @media(pointer:coarse){#layout{display:none!important}}
 .in-game #menu{display:none}
 .in-game #wrap{display:block;position:relative;margin:0 auto}
@@ -36,14 +36,34 @@ h1{font:400 clamp(34px,5vw,52px)/1.05 Limelight,Georgia,serif;margin:8px 0}
 .game div{position:relative;width:100%;margin-bottom:14px}
 .game strong{padding-right:74px!important}
 .game kbd{position:absolute;top:100%;right:18px;width:42px;height:66px;display:grid;place-items:end center;padding-bottom:8px;background:#f6f1e6;color:#1b1512;border-radius:0 0 7px 7px;font:700 20px/1 "Josefin Sans",sans-serif}
-#card{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(560px,94%);background:#fffaf0;color:#1b1512;border-radius:16px;padding:26px 28px 20px}
-#card h2{font:400 34px/1.05 Limelight,Georgia,serif;margin:0 0 12px}
-#card ul{margin:0 0 18px;padding-left:20px}
-#card li{margin:6px 0}
-#card .row{display:flex;gap:10px;flex-wrap:wrap}
-#card button{background:#e9dfcc}
-#card button.main{background:#1b1512;color:#fff}
-#card p{margin:12px 0 0;color:#6a5c4c}
+#card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,96%);max-height:96%;overflow:auto;background:#fffaf0;color:#1b1512;border-radius:16px;padding:24px 28px 14px}
+#card h2{font:400 34px/1.05 Limelight,Georgia,serif;margin:0 0 10px}
+#card ul{margin:0 0 14px;padding-left:20px}
+#card li{margin:3px 0}
+#card>p{margin:8px 0;color:#6a5c4c}
+.stars{font-style:normal;color:#c67c00;letter-spacing:2px}
+#card>.stars{font-size:38px;display:block;margin-bottom:8px}
+.keys{display:flex;gap:3px;background:#1b1512;border-radius:4px 4px 10px 10px;padding:6px 5px 5px}
+.key{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:148px;padding:12px 5px 8px;border-radius:0 0 8px 8px;background:#f6f1e6;color:#1b1512;text-align:center;line-height:1.15}
+.key:hover{background:#ffe9bd}
+.key.main{background:#ffcf5a}
+.key strong{font-size:16px}
+.key span{font-weight:400;font-size:14px;color:#5b4d3e}
+.key kbd{margin-top:auto;font:700 18px/1 "Josefin Sans",sans-serif;color:#6a5c4c}
+.bank{font-weight:700}
+.shop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.shop button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border-radius:10px;padding:10px;background:#efe5d0;line-height:1.2}
+.shop span{font-weight:400;font-size:14px}
+.shop em{font-style:normal;color:#a3401f;margin-top:auto}
+.shop button:disabled{opacity:.55;cursor:default}
+.shop .own{opacity:1;background:#cfeccb}
+#card .keys+.guide,#card .keys+.shop,#card .keys+.bank{margin-top:10px}
+.guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.guide span{display:flex;flex-direction:column;background:#efe5d0;border-radius:8px;padding:7px 9px 5px;font-size:14px;line-height:1.2;color:#5b4d3e}
+.guide .on{background:#cfeccb;color:#1f4a24}
+#card .row{display:flex;gap:10px}
+#card .row button{background:#e9dfcc}
+.game i{font-style:normal}
 [hidden]{display:none!important}
-@media(max-width:760px){.game,.game:nth-child(-n+2){grid-column:1/-1}#bar{padding:6px;gap:5px;flex-wrap:wrap}#bar button{padding:4px 11px 0;font-size:15px}.gap{display:none}#name{display:none}#card{position:fixed;top:50%;padding:20px;max-height:92vh;overflow:auto}}
+@media(max-width:760px){.game,.game:nth-child(-n+2){grid-column:1/-1}#bar{padding:6px;gap:5px;flex-wrap:wrap}#bar button{padding:4px 11px 0;font-size:15px}.gap{display:none}#name{display:none}#card{position:fixed;padding:18px;max-height:92vh}.keys{flex-wrap:wrap}.key{flex:1 1 30%;min-height:104px}.shop,.guide{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.game{transition:none}}

@@ -56,7 +56,7 @@ export class Fx {
       this.p.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - up, grav, size: size * (0.5 + Math.random()), life, t: 0, color: Array.isArray(color) ? color[i % color.length] : color });
     }
   }
-  say(s, x, y, color, size = 24, opts = {}) { this.w.push({ s, x, y, color, size, t: 0, life: 1.3, ...opts }); }
+  say(s, x, y, color, size = 24, opts = {}) { this.w = this.w.filter((o) => Math.abs(o.x - x) > 90 || Math.abs(o.y - y) > 20); this.w.push({ s, x, y, color, size, t: 0, life: 1.3, ...opts }); }
   update(dt) {
     for (const p of this.p) { p.t += dt; p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
     for (const w of this.w) { w.t += dt; }

@@ -2,7 +2,7 @@
 // Chrome). Usage: node tools/lab-bundle.mjs out.html
 import { readFileSync, writeFileSync } from 'node:fs';
 const dir = new URL('../lab/', import.meta.url), read = (f) => readFileSync(new URL(f, dir), 'utf8');
-const order = ['util', 'sound', 'input', 'burger', 'pianissimo', 'sail', 'duel', 'garden', 'main'];
+const order = ['util', 'band', 'sound', 'input', 'burger', 'pianissimo', 'sail', 'duel', 'garden', 'main'];
 const js = order.map((name) => {
   const names = [];
   const src = read(`js/${name}.js`)
