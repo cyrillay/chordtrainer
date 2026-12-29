@@ -5,6 +5,7 @@ import { pianissimo } from '../lab/js/pianissimo.js';
 import { sail } from '../lab/js/sail.js';
 import { duel } from '../lab/js/duel.js';
 import { garden } from '../lab/js/garden.js';
+import { guessLayout, keyLabels, layoutFromKey, setLayout } from '../lab/js/input.js';
 
 function start(game, demo = false) {
   const pend = []; let t = 0, g;
@@ -46,4 +47,12 @@ test('garden: register picks the plant, a semitone grows brambles', () => {
 });
 test('every demo that has an ending reaches it', () => {
   for (const game of [burger, pianissimo, sail, duel]) { const d = start(game, true); d.run(150, () => d.s.over); assert.ok(d.s.over, game.id); }
+});
+test('the piano letters follow the keyboard layout', () => {
+  assert.equal(guessLayout({ languages: ['fr-FR', 'en'] }), 'AZERTY');
+  assert.equal(guessLayout({ languages: ['en-US'], zone: 'Europe/Paris' }), 'AZERTY');
+  assert.equal(guessLayout({ languages: ['en-US'], zone: 'America/New_York' }), 'QWERTY');
+  assert.equal(guessLayout({ saved: 'QWERTY', languages: ['fr'] }), 'QWERTY');
+  assert.equal(layoutFromKey('KeyQ', 'a'), 'AZERTY'); assert.equal(layoutFromKey('KeyQ', 'q'), 'QWERTY'); assert.equal(layoutFromKey('KeyE', 'e'), null);
+  setLayout('AZERTY'); assert.deepEqual([48, 50, 59, 60, 62, 64].map((n) => keyLabels.get(n)), ['W', 'X', ',', 'A', 'Z', 'E']); setLayout('QWERTY');
 });

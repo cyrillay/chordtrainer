@@ -1,7 +1,7 @@
 // The Lab: menu, stage, on-screen piano and the loop shared by the prototypes.
 import { W, H, keyX, isBlack } from './util.js';
 import { Sound } from './sound.js';
-import { Input, drawPiano, pianoLayout } from './input.js';
+import { Input, drawPiano, guessLayout, currentLayout, pianoLayout, setLayout } from './input.js';
 import { burger } from './burger.js';
 import { pianissimo } from './pianissimo.js';
 import { sail } from './sail.js';
@@ -81,10 +81,18 @@ function onNote(n, v, src) {
 }
 const offNote = (n) => { if (held.delete(n)) sound?.off(n); if (cur?.held.has(n) && !demoOn) cur.off(n); };
 
+function showLayout(save) {
+  $('layout').textContent = currentLayout(); $('layout').title = 'Letters shown on the piano. Click to change.';
+  if (save) try { localStorage.setItem('etude.lab.layout', currentLayout()); } catch { /* private window */ }
+}
+
 function boot() {
+  let saved; try { saved = localStorage.getItem('etude.lab.layout'); } catch { /* private window */ }
+  setLayout(guessLayout({ saved, languages: navigator.languages, zone: Intl.DateTimeFormat().resolvedOptions().timeZone })); showLayout();
+  $('layout').onclick = (e) => { setLayout(currentLayout() === 'AZERTY' ? 'QWERTY' : 'AZERTY'); showLayout(true); e.currentTarget.blur(); };
   input = new Input({
-    on: onNote, off: offNote, pedal: (on) => { if (cur && !demoOn && !cur.paused) cur.pedal(on); $('ped').classList.toggle('on', on); },
-    status: (st, name) => { $('midi').classList.toggle('on', st === 'on'); $('midi').textContent = st === 'on' ? name : 'Connect MIDI'; $('midiNote').textContent = { none: 'No keyboard found yet. Plug it in, it will appear here.', denied: 'This page may not use MIDI. Allow it for the site, or open the downloaded file.', unsupported: 'This browser has no Web MIDI. Try Chrome or Edge.' }[st] || ''; if (st === 'on') range = [36, 96]; },
+    onLayout: () => showLayout(true), on: onNote, off: offNote, pedal: (on) => { if (cur && !demoOn && !cur.paused) cur.pedal(on); $('ped').classList.toggle('on', on); },
+    status: (st, name) => { $('layout').hidden = st === 'on'; $('midi').classList.toggle('on', st === 'on'); $('midi').textContent = st === 'on' ? name : 'Connect MIDI'; $('midiNote').textContent = { none: 'No keyboard found yet. Plug it in, it will appear here.', denied: 'This page may not use MIDI. Allow it for the site, or open the downloaded file.', unsupported: 'This browser has no Web MIDI. Try Chrome or Edge.' }[st] || ''; if (st === 'on') range = [36, 96]; },
   });
   $('midi').onclick = () => { audio(); input.connect(); }; $('back').onclick = menu; $('hints').onclick = () => { hintsOn = !hintsOn; $('hints').setAttribute('aria-pressed', hintsOn); }; $('demo').onclick = () => play(cur.game, !demoOn);
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && cur) menu(); }); addEventListener('resize', () => cur && size());

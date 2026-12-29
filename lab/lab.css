@@ -14,6 +14,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #midiNote{margin:0;text-align:right;padding:0 18px}
 #midiNote:empty{display:none}
 #wrap,#back,#ped,#hints,#demo{display:none}
+@media(pointer:coarse){#layout{display:none!important}}
 .in-game #menu{display:none}
 .in-game #wrap{display:block;position:relative;margin:0 auto}
 .in-game #bar button{display:block}

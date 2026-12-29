@@ -6,15 +6,32 @@ const LOW = ['KeyZ', 'KeyS', 'KeyX', 'KeyD', 'KeyC', 'KeyV', 'KeyG', 'KeyB', 'Ke
 const HIGH = ['KeyQ', 'Digit2', 'KeyW', 'Digit3', 'KeyE', 'KeyR', 'Digit5', 'KeyT', 'Digit6', 'KeyY', 'Digit7', 'KeyU', 'KeyI', 'Digit9', 'KeyO', 'Digit0', 'KeyP'];
 const CODES = new Map([...LOW.map((c, i) => [c, 48 + i]), ...HIGH.map((c, i) => [c, 60 + i])]);
 const AZERTY = { KeyQ: 'A', KeyW: 'Z', KeyA: 'Q', KeyZ: 'W', KeyM: ',' };
-const french = typeof navigator !== 'undefined' && /^fr/i.test(navigator.language || '');
-export const keyLabels = new Map([...CODES].map(([c, n]) => [n, (french && AZERTY[c]) || c.replace(/Key|Digit/, '')]));
+export const keyLabels = new Map();
+let layout = 'QWERTY';
+export const currentLayout = () => layout;
+export function setLayout(name) { layout = name; for (const [c, n] of CODES) keyLabels.set(n, (name === 'AZERTY' && AZERTY[c]) || c.replace(/Key|Digit/, '')); }
+
+// The keys are read by position, so only the printed letters depend on the
+// layout. First guess: the last one used, then the browser's languages and
+// time zone. A real key press then settles it.
+export function guessLayout({ saved, languages = [], zone = '' } = {}) {
+  if (saved === 'AZERTY' || saved === 'QWERTY') return saved;
+  return languages.some((l) => /^fr(-(FR|BE))?$/i.test(l)) || /Europe\/(Paris|Brussels)/.test(zone) ? 'AZERTY' : 'QWERTY';
+}
+export function layoutFromKey(code, key) {
+  const k = (key || '').toUpperCase(), a = { KeyQ: 'A', KeyW: 'Z', KeyA: 'Q', KeyZ: 'W' }[code];
+  return !a ? null : k === a ? 'AZERTY' : k === code[3] ? 'QWERTY' : null;
+}
+setLayout('QWERTY');
 
 export class Input {
-  constructor({ on, off, pedal, status }) {
-    Object.assign(this, { on, off, pedal, status }); this.typed = new Map(); this.midi = false;
-    navigator.keyboard?.getLayoutMap?.().then((m) => { for (const [c, n] of CODES) if (c.startsWith('Key') && m.get(c)) keyLabels.set(n, m.get(c).toUpperCase()); }).catch(() => {});
+  constructor({ on, off, pedal, status, onLayout }) {
+    Object.assign(this, { on, off, pedal, status });
+    const use = (name) => { if (name && name !== layout) { setLayout(name); onLayout(name); } }; this.typed = new Map(); this.midi = false;
+    navigator.keyboard?.getLayoutMap?.().then((m) => use(layoutFromKey('KeyQ', m.get('KeyQ')))).catch(() => {});
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      use(layoutFromKey(e.code, e.key));
       if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) this.pedal(true); return; }
       const n = CODES.get(e.code); if (n === undefined || e.repeat || this.typed.has(e.code)) return;
       e.preventDefault(); this.typed.set(e.code, n); this.on(n, e.shiftKey ? 22 : 64, 'keys');
@@ -56,6 +73,6 @@ export function drawPiano(g, w, h, range, held, tint, showKeys) {
     if (on || t) { g.globalAlpha = on ? 0.95 : k.black ? 0.8 : 0.5; g.fillStyle = on?.color || t?.color || '#ffb52e'; g.fill(); g.globalAlpha = 1; }
     g.textAlign = 'center'; g.textBaseline = 'middle'; const cx = k.x + k.w / 2, fs = Math.min(15, k.w * (k.black ? 0.55 : 0.42));
     if (t?.label) { g.font = `700 ${fs}px "Josefin Sans", sans-serif`; g.fillStyle = k.black ? '#fff' : '#1b1512'; g.fillText(t.label, cx, k.h - fs * 2.5); }
-    if (showKeys && keyLabels.has(k.n)) { g.font = `600 ${fs * 0.9}px "Josefin Sans", sans-serif`; g.fillStyle = k.black ? '#b9b2a8' : '#8b8175'; g.fillText(keyLabels.get(k.n), cx, k.h - fs * 1.1); }
+    if (showKeys && keyLabels.has(k.n)) { g.font = `600 ${fs * 0.9}px "Josefin Sans", sans-serif`; g.fillStyle = k.black ? '#e6dfd3' : '#574d43'; g.fillText(keyLabels.get(k.n), cx, k.h - fs * 1.1); }
   }
 }
